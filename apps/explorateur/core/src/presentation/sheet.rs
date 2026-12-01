@@ -38,17 +38,6 @@ pub(super) fn sheet(slide_width: u32) -> String {
     css
 }
 
-/// Insère `sheet` en fin de `<head>` ; sans `</head>`, au tout début du document.
-pub(super) fn inject(html: &str, sheet: &str) -> String {
-    let lower = html.to_ascii_lowercase();
-    let at = lower.find("</head>").unwrap_or(0);
-    let mut out = String::with_capacity(html.len() + sheet.len());
-    out.push_str(&html[..at]);
-    out.push_str(sheet);
-    out.push_str(&html[at..]);
-    out
-}
-
 /// Largeur de diapo d'un `Preview.html` de Quick Look, lue dans sa règle
 /// `div.slide, div.loading-slide { width: 960; … }` ; `DEFAULT_WIDTH` si elle manque.
 pub(super) fn quick_look_width(html: &str) -> u32 {

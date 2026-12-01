@@ -27,6 +27,10 @@ export const preview: typeof en = {
     notAFile: "Ce chemin est un dossier, pas un fichier.",
     other: "Lecture impossible.",
   },
+  document: {
+    frameTitle: "Document {{name}}",
+    unreadable: "Aperçu indisponible : document illisible.",
+  },
   presentation: {
     preparing: "Préparation de l'aperçu…",
     frameTitle: "Présentation {{name}}",
@@ -39,6 +43,24 @@ export const preview: typeof en = {
   },
   image: {
     unreadable: "Image illisible.",
+  },
+  media: {
+    unreadable: "Format non lisible par le lecteur intégré.",
+    openDefault: "Ouvrir avec l'app par défaut",
+    play: "Lecture ({{shortcut}})",
+    pause: "Pause ({{shortcut}})",
+    back: "Reculer de 5 s ({{shortcut}})",
+    forward: "Avancer de 5 s ({{shortcut}})",
+    position: "Position",
+    positionText: "{{current}} sur {{total}}",
+    mute: "Couper le son",
+    unmute: "Rétablir le son",
+    volume: "Volume",
+    speed: "Vitesse {{speed}}",
+    speedMenu: "Vitesse de lecture",
+    fullscreen: "Plein écran",
+    exitFullscreen: "Quitter le plein écran",
+    player: "Lecteur : {{name}}",
   },
   codeBlock: {
     copy: "Copier",

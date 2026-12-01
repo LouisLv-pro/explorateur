@@ -14,6 +14,7 @@ import {
   GIT_HELP_GROUP,
   HELP_GROUPS,
   ISSUES_HELP_GROUP,
+  PREVIEW_HELP_GROUP,
   TERMINAL_HELP_GROUP,
   shortcutHint,
 } from "./shortcuts";
@@ -72,6 +73,7 @@ export function HelpDialog({
             GIT_HELP_GROUP,
             ISSUES_HELP_GROUP,
             BROWSER_HELP_GROUP,
+            PREVIEW_HELP_GROUP,
           ].map(({ id, title, entries }) => (
             <section key={id} aria-label={title} className="grid gap-1">
               <h3 className="font-mono text-caption-mono text-mute uppercase">{title}</h3>

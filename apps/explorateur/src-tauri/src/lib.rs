@@ -39,6 +39,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::tree::list_directory,
             commands::preview::open_file,
             commands::preview::render_presentation,
+            commands::preview::render_document,
             commands::search::find_files,
             commands::search::search_content,
             commands::files::reveal_in_finder,

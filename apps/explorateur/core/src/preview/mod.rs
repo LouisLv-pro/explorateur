@@ -47,6 +47,12 @@ pub enum PreviewContent {
     Pdf,
     /// Présentation `.pptx` : non lue, rendue à la demande par `presentation::render_presentation`.
     Presentation,
+    /// Document Word `.docx` ou `.doc` : non lu, rendu à la demande par `document::render_document`.
+    Document,
+    /// Vidéo : non lue, le front la joue par le protocole `asset`.
+    Video,
+    /// Audio : non lu, le front le joue par le protocole `asset`.
+    Audio,
     /// Page HTML de plus de 2 Mio : non lue, l'`iframe` la charge par le protocole `preview`
     /// mais la source n'est pas disponible.
     LargeHtml,
@@ -92,6 +98,9 @@ pub fn open_file(path: &str) -> Result<FilePreview> {
         PreviewKind::Image => PreviewContent::Image,
         PreviewKind::Pdf => PreviewContent::Pdf,
         PreviewKind::Presentation => PreviewContent::Presentation,
+        PreviewKind::Document => PreviewContent::Document,
+        PreviewKind::Video => PreviewContent::Video,
+        PreviewKind::Audio => PreviewContent::Audio,
         PreviewKind::Html if size > MAX_TEXT_BYTES => PreviewContent::LargeHtml,
         // Ce bras passe avant celui des textes : un notebook a sa propre limite.
         PreviewKind::Notebook if size > MAX_NOTEBOOK_BYTES => PreviewContent::TooLarge,
@@ -129,7 +138,12 @@ pub(crate) fn read_text_file(path: &Path) -> Option<String> {
     let name = path.file_name()?.to_string_lossy();
     if matches!(
         PreviewKind::from_name(&name),
-        PreviewKind::Image | PreviewKind::Pdf | PreviewKind::Presentation
+        PreviewKind::Image
+            | PreviewKind::Pdf
+            | PreviewKind::Presentation
+            | PreviewKind::Document
+            | PreviewKind::Video
+            | PreviewKind::Audio
     ) {
         return None;
     }
@@ -165,6 +179,12 @@ pub enum PreviewKind {
     Pdf,
     /// Présentation PowerPoint (`.pptx`).
     Presentation,
+    /// Document Word (`.docx`, `.doc`).
+    Document,
+    /// Vidéo (`.mp4`, `.mov`, `.webm`...).
+    Video,
+    /// Audio (`.mp3`, `.m4a`, `.wav`...).
+    Audio,
     /// Notebook Jupyter (`.ipynb`).
     Notebook,
     Text,
@@ -184,6 +204,9 @@ impl PreviewKind {
             "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "avif" | "bmp" | "ico" => Self::Image,
             "pdf" => Self::Pdf,
             "pptx" => Self::Presentation,
+            "docx" | "doc" => Self::Document,
+            "mp4" | "m4v" | "mov" | "webm" | "mkv" | "avi" | "wmv" => Self::Video,
+            "mp3" | "m4a" | "aac" | "wav" | "flac" | "ogg" | "oga" | "opus" => Self::Audio,
             "ipynb" => Self::Notebook,
             _ => Self::Text,
         }

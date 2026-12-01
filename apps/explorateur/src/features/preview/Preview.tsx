@@ -13,11 +13,18 @@ import { List, LoaderCircle, RotateCw } from "lucide-react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { AppError, FilePreview, PresentationRender, RootFolder } from "@/bindings";
+import type {
+  AppError,
+  DocumentRender,
+  FilePreview,
+  PresentationRender,
+  RootFolder,
+} from "@/bindings";
 import i18n from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ActionsMenu } from "@/features/file-actions/ActionsMenu";
+import { useFileActions } from "@/features/file-actions/actions";
 import { CodeEditor } from "@/features/editor/CodeEditor";
 import {
   isDirty,
@@ -40,7 +47,8 @@ import { useWorkspace } from "@/features/workspace/context";
 import { isAppError } from "@/lib/ipc";
 import { previewUrl, relativePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
-import { useFilePreview, usePresentationRender } from "./api";
+import { useDocumentRender, useFilePreview, usePresentationRender } from "./api";
+import { DocumentView, documentErrorMessage } from "./DocumentView";
 import { slidesLabel } from "./presentation";
 import { PresentationPending, PresentationView } from "./PresentationView";
 import { shortcutHint, type ShortcutAction } from "@/features/shortcuts/shortcuts";
@@ -57,6 +65,8 @@ import {
 import { dataFormat } from "./data/formats";
 import { formatSize } from "./format";
 import { ImageView } from "./ImageView";
+import { MediaPlayer, type MediaInfo } from "./MediaPlayer";
+import { formatTime } from "./media";
 import { Message } from "./Message";
 import { toggleOutlineShown, useOutlineShown } from "./markdown/outline";
 import { dataView, markdownView, notebookView } from "./views";
@@ -158,6 +168,7 @@ const FilePane = memo(function FilePane({ root, tab, modes, onMode }: PaneProps)
   const query = useFilePreview(entry.path);
   const doc = useDocument(key);
   const [imageSize, setImageSize] = useState<[number, number] | null>(null);
+  const [mediaInfo, setMediaInfo] = useState<MediaInfo | null>(null);
   const [reloads, setReloads] = useState(0);
 
   // Chaque lecture (ouverture, changement disque) passe par le document de l'éditeur, qui
@@ -185,6 +196,12 @@ const FilePane = memo(function FilePane({ root, tab, modes, onMode }: PaneProps)
     entry.path,
     fileVersion,
     preview?.content.kind === "Presentation",
+  );
+  // Rendu d'un document Word (spec apercu-docx.md), même principe.
+  const documentRender = useDocumentRender(
+    entry.path,
+    fileVersion,
+    preview?.content.kind === "Document",
   );
 
   // Les gestes « depuis la sélection » (menu Actions) lisent l'éditeur : seulement si la source
@@ -241,6 +258,13 @@ const FilePane = memo(function FilePane({ root, tab, modes, onMode }: PaneProps)
             </>
           )}
           {preview && <span>{formatSize(preview.size)}</span>}
+          {(preview?.content.kind === "Video" || preview?.content.kind === "Audio") &&
+            mediaInfo && (
+              <>
+                {mediaInfo.duration > 0 && <span>{formatTime(mediaInfo.duration)}</span>}
+                {mediaInfo.width > 0 && <span>{`${mediaInfo.width} × ${mediaInfo.height}`}</span>}
+              </>
+            )}
           {kind !== undefined && (hasDisplayModes(kind) || kind === "LargeHtml") && (
             <div role="group" aria-label={t("header.display")} className="flex gap-0.5">
               {/* Un notebook n'a pas de mode Scindé : Aperçu et Source seulement. */}
@@ -340,7 +364,9 @@ const FilePane = memo(function FilePane({ root, tab, modes, onMode }: PaneProps)
             lineSeq={tab.lineSeq}
             reloads={reloads}
             presentation={presentation}
+            documentRender={documentRender}
             onImageSize={(w, h) => setImageSize([w, h])}
+            onMediaInfo={setMediaInfo}
           />
         )
       )}
@@ -445,7 +471,9 @@ function Body({
   lineSeq,
   reloads,
   presentation,
+  documentRender,
   onImageSize,
+  onMediaInfo,
 }: {
   preview: FilePreview;
   /** Document de l'éditeur (fichier texte, Markdown, HTML), créé à la première lecture. */
@@ -457,9 +485,12 @@ function Body({
   lineSeq: number | undefined;
   reloads: number;
   presentation: UseQueryResult<PresentationRender, Error>;
+  documentRender: UseQueryResult<DocumentRender, Error>;
   onImageSize: (width: number, height: number) => void;
+  onMediaInfo: (info: MediaInfo) => void;
 }) {
   const { t } = useTranslation("preview");
+  const { openDefault } = useFileActions();
   const { content, path, name } = preview;
   // Changements du disque (rechargement-auto.md) : l'image ou le PDF changé, ou tout fichier
   // du dossier de la page HTML (CSS, JS, images), change l'URL et recharge l'aperçu.
@@ -569,6 +600,19 @@ function Body({
           onSize={onImageSize}
         />
       );
+    case "Video":
+    case "Audio":
+      // Même URL `asset` que les images, `?v=` au rechargement : le média repart au début.
+      return (
+        <MediaPlayer
+          key={`${path}:${fileVersion}`}
+          kind={content.kind === "Video" ? "video" : "audio"}
+          src={assetUrl}
+          name={name}
+          onInfo={onMediaInfo}
+          onOpenDefault={() => void openDefault(path)}
+        />
+      );
     case "Pdf":
       // Sans `sandbox` : il bloquerait le lecteur PDF du WebView.
       return <iframe title={name} src={assetUrl} className="min-h-0 w-full flex-1 border-0" />;
@@ -582,6 +626,19 @@ function Body({
       }
       return presentation.data ? (
         <PresentationView render={presentation.data} name={name} />
+      ) : (
+        <PresentationPending />
+      );
+    case "Document":
+      if (documentRender.isError) {
+        return (
+          <Message>
+            <p role="alert">{documentErrorMessage(documentRender.error, readErrorMessage)}</p>
+          </Message>
+        );
+      }
+      return documentRender.data ? (
+        <DocumentView render={documentRender.data} name={name} />
       ) : (
         <PresentationPending />
       );

@@ -27,6 +27,10 @@ export const preview = {
     notAFile: "This path is a folder, not a file.",
     other: "Couldn't read this file.",
   },
+  document: {
+    frameTitle: "Document {{name}}",
+    unreadable: "Preview unavailable: unreadable document.",
+  },
   presentation: {
     preparing: "Preparing the preview…",
     frameTitle: "Presentation {{name}}",
@@ -38,6 +42,24 @@ export const preview = {
   },
   image: {
     unreadable: "Couldn't read this image.",
+  },
+  media: {
+    unreadable: "Format not readable by the built-in player.",
+    openDefault: "Open with the default app",
+    play: "Play ({{shortcut}})",
+    pause: "Pause ({{shortcut}})",
+    back: "Back 5 s ({{shortcut}})",
+    forward: "Forward 5 s ({{shortcut}})",
+    position: "Position",
+    positionText: "{{current}} of {{total}}",
+    mute: "Mute",
+    unmute: "Unmute",
+    volume: "Volume",
+    speed: "Speed {{speed}}",
+    speedMenu: "Playback speed",
+    fullscreen: "Full screen",
+    exitFullscreen: "Exit full screen",
+    player: "Player: {{name}}",
   },
   codeBlock: {
     copy: "Copy",

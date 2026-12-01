@@ -12,10 +12,12 @@ export const shortcuts: typeof en = {
     git: "Git",
     issues: "Issues",
     browser: "Navigateur",
+    preview: "Aperçu",
   },
   keys: {
     esc: "Échap",
     click: "clic",
+    space: "Espace",
   },
   actions: {
     "open-folder": "Ouvrir un dossier",
@@ -82,6 +84,9 @@ export const shortcuts: typeof en = {
     "issue-reload": "Recharger l'issue",
     "issue-create": "Créer l'issue (dialogue de création)",
     "browser-toggle": "Afficher ou masquer le navigateur",
+    "media-play-pause": "Lire ou mettre en pause la vidéo ou le son",
+    "media-back": "Reculer de 5 secondes (dans l'aperçu)",
+    "media-forward": "Avancer de 5 secondes (dans l'aperçu)",
   },
   help: {
     title: "Raccourcis clavier",

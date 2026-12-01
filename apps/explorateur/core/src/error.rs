@@ -72,9 +72,10 @@ pub enum AppError {
     /// Environnement Python introuvable, ou sans `ipykernel` (spec `notebook.md`).
     #[error("aucun Python avec ipykernel")]
     NoPythonEnv,
-    /// Archive de présentation illisible (pas un ZIP, `ppt/presentation.xml` absent) : aucun
-    /// aperçu possible (spec `apercu-pptx.md`).
-    #[error("présentation illisible")]
+    /// Fichier que l'aperçu ne sait pas rendre : présentation illisible (pas un ZIP,
+    /// `ppt/presentation.xml` absent, spec `apercu-pptx.md`) ou document que Quick Look ne
+    /// rend pas (spec `apercu-docx.md`).
+    #[error("fichier illisible")]
     Unreadable,
     /// Autre erreur d'entrée-sortie.
     #[error("lecture du disque : {0}")]

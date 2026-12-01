@@ -2,12 +2,15 @@
 // Ajoute une entrée par commande, avec des données réalistes et les cas d'erreur utiles.
 // Le faux disque et ses règles vivent dans mock-disk.ts.
 import { emit } from "@tauri-apps/api/event";
+import demoWebm from "./echantillons/demo.webm";
+import sonMp3 from "./echantillons/son.mp3";
 import { mockConvertFileSrc, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import {
   events,
   type AppError,
   type AppTarget,
   type CommitOptions,
+  type DocumentRender,
   type DiskChange,
   type FileChange,
   type Hunk,
@@ -185,6 +188,11 @@ const handlers: Record<string, Handler> = {
       slides: 3,
       engine: path.endsWith("/genere.pptx") ? "Simplified" : "QuickLook",
     } satisfies PresentationRender;
+  },
+  // Aperçu DOCX : chemin vide comme pour les présentations ; `abime.docx` simule l'erreur.
+  render_document: (args) => {
+    if ((args.path as string).endsWith("/abime.docx")) fail({ kind: "Unreadable" });
+    return { html: "" } satisfies DocumentRender;
   },
   find_files: (args) =>
     findFakeFiles(args.root as string, args.query as string, args.showHidden as boolean),
@@ -382,6 +390,22 @@ export function installMockIpc() {
   mockWindows("main");
   // `convertFileSrc` (images, PDF, iframe HTML) : URL `asset`, que le navigateur ne sait pas lire.
   mockConvertFileSrc("macos");
+  // Vidéo et audio (spec apercu-media.md) : deux petits échantillons que Chromium sait lire (servis
+  // par Vite, absents du build de production) ; `film.mkv` et `abime.mp4` pointent vers une source
+  // illisible, le lecteur affiche son message d'erreur.
+  const internals = (
+    window as unknown as {
+      __TAURI_INTERNALS__: { convertFileSrc: (path: string, protocol?: string) => string };
+    }
+  ).__TAURI_INTERNALS__;
+  const assetUrl = internals.convertFileSrc;
+  const UNREADABLE = "data:application/octet-stream;base64,AAAA";
+  internals.convertFileSrc = (path, protocol) => {
+    if (path.endsWith("/assets/demo.webm")) return demoWebm;
+    if (path.endsWith("/assets/son.mp3")) return sonMp3;
+    if (path.endsWith("/assets/film.mkv") || path.endsWith("/assets/abime.mp4")) return UNREADABLE;
+    return assetUrl(path, protocol);
+  };
   // ⌘W est une entrée du menu de l'app en Rust (« Fermer l'onglet ») : le navigateur garde ⌘W
   // pour lui, `window.__mockMenu.closeTab()` émet le même événement.
   // De même pour ⌘S (« Enregistrer ») et ⌘Q (« Quitter », qui ne demande au front qu'avec des

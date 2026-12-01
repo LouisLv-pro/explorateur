@@ -19,6 +19,8 @@ const KIND_BY_EXTENSION: Record<string, PreviewKind> = {
   ico: "image",
   pdf: "pdf",
   pptx: "presentation",
+  docx: "document",
+  doc: "document",
   ipynb: "notebook",
 };
 

@@ -30,6 +30,17 @@ export function usePresentationRender(path: string, version: number, enabled: bo
   });
 }
 
+/** Rendu HTML d'un document Word : même principe que `usePresentationRender`. */
+export function useDocumentRender(path: string, version: number, enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: ["render_document", path, version],
+    queryFn: async () => unwrap(await commands.renderDocument(path)),
+    retry: false,
+    staleTime: Infinity,
+  });
+}
+
 /** Contenu du fichier courant. Un fichier déjà vu s'affiche aussitôt, relu en arrière-plan. */
 export function useFilePreview(path: string) {
   return useQuery(filePreviewQuery(path));

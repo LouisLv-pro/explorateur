@@ -38,6 +38,11 @@ export const commands = {
 	 */
 	renderPresentation: (path: string) => typedError<PresentationRender, AppError>(__TAURI_INVOKE("render_presentation", { path })),
 	/**
+	 *  Rend un document `.docx` ou `.doc` en HTML dans le cache de l'app (spec `apercu-docx.md`).
+	 *  Même principe que `render_presentation` : Quick Look tourne sur un fil de fond.
+	 */
+	renderDocument: (path: string) => typedError<DocumentRender, AppError>(__TAURI_INVOKE("render_document", { path })),
+	/**
 	 *  Parcours du disque : sur un fil réservé aux tâches bloquantes (`spawn_blocking`), pour ne pas
 	 *  occuper un fil du runtime asynchrone.
 	 */
@@ -334,8 +339,9 @@ export type AppError = { kind: "Database"; message: string } |
 /**  Environnement Python introuvable, ou sans `ipykernel` (spec `notebook.md`). */
 { kind: "NoPythonEnv" } | 
 /**
- *  Archive de présentation illisible (pas un ZIP, `ppt/presentation.xml` absent) : aucun
- *  aperçu possible (spec `apercu-pptx.md`).
+ *  Fichier que l'aperçu ne sait pas rendre : présentation illisible (pas un ZIP,
+ *  `ppt/presentation.xml` absent, spec `apercu-pptx.md`) ou document que Quick Look ne
+ *  rend pas (spec `apercu-docx.md`).
  */
 { kind: "Unreadable" } | 
 /**  Autre erreur d'entrée-sortie. */
@@ -525,6 +531,11 @@ export type DiskChange = {
 
 /**  Lot de changements du disque sous le dossier racine, poussé vers le front. */
 export type DiskChanged = DiskChange;
+
+/**  Rendu d'un document : `html` est le chemin absolu du `Preview.html` à afficher. */
+export type DocumentRender = {
+	html: string,
+};
 
 /**  Fichier ou dossier listé dans l'arborescence. */
 export type Entry = {
@@ -982,6 +993,12 @@ export type PreviewContent = { kind: "Markdown"; text: string } | { kind: "Html"
 { kind: "Notebook"; text: string } | { kind: "Image" } | { kind: "Pdf" } | 
 /**  Présentation `.pptx` : non lue, rendue à la demande par `presentation::render_presentation`. */
 { kind: "Presentation" } | 
+/**  Document Word `.docx` ou `.doc` : non lu, rendu à la demande par `document::render_document`. */
+{ kind: "Document" } | 
+/**  Vidéo : non lue, le front la joue par le protocole `asset`. */
+{ kind: "Video" } | 
+/**  Audio : non lu, le front le joue par le protocole `asset`. */
+{ kind: "Audio" } | 
 /**
  *  Page HTML de plus de 2 Mio : non lue, l'`iframe` la charge par le protocole `preview`
  *  mais la source n'est pas disponible.
@@ -996,6 +1013,12 @@ export type PreviewContent = { kind: "Markdown"; text: string } | { kind: "Html"
 export type PreviewKind = "markdown" | "html" | "mermaid" | "image" | "pdf" | 
 /**  Présentation PowerPoint (`.pptx`). */
 "presentation" | 
+/**  Document Word (`.docx`, `.doc`). */
+"document" | 
+/**  Vidéo (`.mp4`, `.mov`, `.webm`...). */
+"video" | 
+/**  Audio (`.mp3`, `.m4a`, `.wav`...). */
+"audio" | 
 /**  Notebook Jupyter (`.ipynb`). */
 "notebook" | "text";
 

@@ -12,11 +12,13 @@ export const shortcuts = {
     git: "Git",
     issues: "Issues",
     browser: "Browser",
+    preview: "Preview",
   },
   // Touches écrites en toutes lettres (les autres sont des symboles, identiques partout).
   keys: {
     esc: "Esc",
     click: "click",
+    space: "Space",
   },
   actions: {
     "open-folder": "Open folder",
@@ -83,6 +85,9 @@ export const shortcuts = {
     "issue-reload": "Reload the issue",
     "issue-create": "Create the issue (creation dialog)",
     "browser-toggle": "Show or hide the browser",
+    "media-play-pause": "Play or pause the video or audio",
+    "media-back": "Back 5 seconds (in the preview)",
+    "media-forward": "Forward 5 seconds (in the preview)",
   },
   help: {
     title: "Keyboard shortcuts",

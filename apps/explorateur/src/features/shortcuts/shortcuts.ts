@@ -78,7 +78,10 @@ export type ShortcutAction =
   | "issues-open"
   | "issue-reload"
   | "issue-create"
-  | "browser-toggle";
+  | "browser-toggle"
+  | "media-play-pause"
+  | "media-back"
+  | "media-forward";
 
 /** Les champs de `KeyboardEvent` dont la correspondance a besoin. */
 export type KeyInput = {
@@ -108,7 +111,8 @@ export type ShortcutGroupId =
   | "terminal"
   | "git"
   | "issues"
-  | "browser";
+  | "browser"
+  | "preview";
 
 /** Libellés des actions dans le catalogue : l'identifiant de l'action (`tab-2` partage `tab-1`). */
 type ActionLabel = keyof (typeof en)["shortcuts"]["actions"];
@@ -164,6 +168,7 @@ type Definition = Omit<Shortcut, "group" | "label" | "keys"> & {
 function keyName(key: string): string {
   if (key === "esc") return i18n.t("shortcuts:keys.esc");
   if (key === "click") return i18n.t("shortcuts:keys.click");
+  if (key === "space") return i18n.t("shortcuts:keys.space");
   return key;
 }
 
@@ -806,6 +811,32 @@ export const SHORTCUTS: readonly Shortcut[] = (
       groupId: "browser",
       keys: ["⌃", "⇧", "B"],
     },
+    // Lecteur audio et vidéo (docs/specs/apercu-media.md) : lues par `mediaAction` (`MediaPlayer`),
+    // jamais par `shortcutAction` : `←` et `→` y entreraient en conflit avec ceux de l'arborescence.
+    {
+      action: "media-play-pause",
+      on: { code: "Space" },
+      inField: false,
+      handledBy: "component",
+      groupId: "preview",
+      keys: ["space"],
+    },
+    {
+      action: "media-back",
+      on: { code: "ArrowLeft" },
+      inField: false,
+      handledBy: "component",
+      groupId: "preview",
+      keys: ["←"],
+    },
+    {
+      action: "media-forward",
+      on: { code: "ArrowRight" },
+      inField: false,
+      handledBy: "component",
+      groupId: "preview",
+      keys: ["→"],
+    },
   ] satisfies Definition[]
 ).map(rule);
 
@@ -861,6 +892,9 @@ export const ISSUES_HELP_GROUP: HelpGroup = helpGroup("issues");
 
 /** Groupe « Navigateur » de l'aide (spec navigateur.md), après le groupe Issues. */
 export const BROWSER_HELP_GROUP: HelpGroup = helpGroup("browser");
+
+/** Groupe « Aperçu » de l'aide (spec apercu-media.md), après le groupe Navigateur. */
+export const PREVIEW_HELP_GROUP: HelpGroup = helpGroup("preview");
 
 const SHIFT_AGNOSTIC: ReadonlySet<string> = new Set(["?", "+", "="]);
 
@@ -940,6 +974,38 @@ export function browserAction(input: KeyInput): ShortcutAction | null {
     (candidate) => candidate.handledBy === "browser" && matches(candidate, input),
   );
   return rule?.action ?? null;
+}
+
+/** Où est le focus, pour les touches du lecteur audio et vidéo. */
+export type MediaKeyContext = {
+  /** Champ de saisie, éditeur ou `contenteditable` (le curseur de volume en est un). */
+  inField: boolean;
+  /** Entrée de l'arborescence. */
+  inTree: boolean;
+  /** Zone d'aperçu (le lecteur ou un de ses contrôles). */
+  inPreview: boolean;
+  /** Un mot de saut par frappe est commencé dans l'arborescence : l'espace en est une lettre. */
+  wordStarted: boolean;
+};
+
+/**
+ * Action du lecteur pour une touche (lignes `media-*`), par `event.code`, ou `null`.
+ * `Espace` : focus dans l'aperçu ou l'arborescence (hors mot commencé). `←` et `→` : focus dans
+ * l'aperçu seulement, l'arborescence garde ses flèches. Jamais dans un champ.
+ */
+export function mediaAction(input: KeyInput, context: MediaKeyContext): ShortcutAction | null {
+  if (input.metaKey || input.ctrlKey || input.altKey || input.shiftKey) return null;
+  if (context.inField) return null;
+  const rule = SHORTCUTS.find(
+    (candidate) =>
+      candidate.groupId === "preview" && "code" in candidate.on && candidate.on.code === input.code,
+  );
+  if (rule === undefined) return null;
+  if (rule.action === "media-play-pause") {
+    if (context.inTree) return context.wordStarted ? null : rule.action;
+    return context.inPreview ? rule.action : null;
+  }
+  return context.inPreview && !context.inTree ? rule.action : null;
 }
 
 /**

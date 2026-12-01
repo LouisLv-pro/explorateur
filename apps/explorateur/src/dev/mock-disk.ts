@@ -295,9 +295,19 @@ const demo = dir({
   assets: dir({
     "logo.png": file("", { size: 4096 }),
     "plan.pdf": file("", { size: 52_480 }),
+    // Vidéo et audio (spec apercu-media.md) : sans contenu. `mock-ipc` fait pointer l'URL de
+    // `demo.webm` et `son.mp3` vers de petits échantillons ; `film.mkv` et `abime.mp4` sont illisibles.
+    "demo.webm": file("", { size: 10_240 }),
+    "son.mp3": file("", { size: 8_192 }),
+    "film.mkv": file("", { size: 1_048_576 }),
+    "abime.mp4": file("", { size: 4_096 }),
     // Présentations : rendues par `render_presentation` (mock-ipc), jamais lues.
     "deck.pptx": file("", { size: 184_320 }),
     "genere.pptx": file("", { size: 96_256 }),
+    // Documents Word : rendus par `render_document` (mock-ipc), jamais lus.
+    "rapport.docx": file("", { size: 38_912 }),
+    "ancien.doc": file("", { size: 27_648 }),
+    "abime.docx": file("", { size: 12_288 }),
     "gros.log": file("", { size: 3_250_000, special: "tooLarge" }),
     "rapport.html": file("", { size: 4_800_000, special: "tooLarge" }),
     "outil.bin": file("", { size: 20_480, special: "binary" }),
@@ -596,7 +606,10 @@ export function previewKindOf(name: string): PreviewKind {
   if (["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "bmp", "ico"].includes(ext))
     return "image";
   if (ext === "pdf") return "pdf";
+  if (["mp4", "m4v", "mov", "webm", "mkv", "avi", "wmv"].includes(ext)) return "video";
+  if (["mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus"].includes(ext)) return "audio";
   if (ext === "pptx") return "presentation";
+  if (ext === "docx" || ext === "doc") return "document";
   if (ext === "ipynb") return "notebook";
   return "text";
 }
@@ -722,8 +735,14 @@ export function openFakeFile(path: string): FilePreview {
       return { ...base, content: { kind: "Image" } };
     case "pdf":
       return { ...base, content: { kind: "Pdf" } };
+    case "video":
+      return { ...base, content: { kind: "Video" } };
+    case "audio":
+      return { ...base, content: { kind: "Audio" } };
     case "presentation":
       return { ...base, content: { kind: "Presentation" } };
+    case "document":
+      return { ...base, content: { kind: "Document" } };
     case "notebook":
       return { ...base, content: { kind: "Notebook", text } };
     case "text":
@@ -759,7 +778,16 @@ export function searchFakeContent(
         continue;
       }
       const kind = previewKindOf(name);
-      if (child.special || kind === "image" || kind === "pdf" || kind === "presentation") continue;
+      if (
+        child.special ||
+        kind === "image" ||
+        kind === "pdf" ||
+        kind === "video" ||
+        kind === "audio" ||
+        kind === "presentation" ||
+        kind === "document"
+      )
+        continue;
       const hits: FileHits["hits"] = [];
       (child.content ?? "").split("\n").forEach((raw, index) => {
         const text = raw.replace(/\r$/, "");

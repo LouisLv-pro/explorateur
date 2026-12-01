@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent } from "react";
 import { shortcutAction, type ShortcutAction } from "./shortcuts";
 
 // Menu, palette (⌘P) ou dialogue Radix ouvert : il garde ses touches, les raccourcis attendent.
-const OVERLAY = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
+export const OVERLAY = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
 
 /** Champ de saisie, éditeur CodeMirror ou autre élément `contenteditable`. */
 export function isField(target: EventTarget | null): boolean {

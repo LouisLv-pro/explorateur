@@ -21,7 +21,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https: asset: http://asset.localhost; frame-src asset: http://asset.localhost preview: http://preview.localhost http://localhost:* http://127.0.0.1:*",
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https: asset: http://asset.localhost; media-src 'self' asset: http://asset.localhost; frame-src asset: http://asset.localhost preview: http://preview.localhost http://localhost:* http://127.0.0.1:*",
       "assetProtocol": {
         "enable": true,
         "scope": { "allow": ["**"], "requireLiteralLeadingDot": false }

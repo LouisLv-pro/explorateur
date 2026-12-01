@@ -1,9 +1,12 @@
 import {
   File,
   FileCode,
+  FileSignature,
   FileImage,
+  FileMusic,
   FileText,
   FileType,
+  FileVideoCamera,
   Folder,
   FolderOpen,
   Presentation,
@@ -85,10 +88,16 @@ export function EntryIcon({
       return <FileCode {...props} />;
     case "image":
       return <FileImage {...props} />;
+    case "video":
+      return <FileVideoCamera {...props} />;
+    case "audio":
+      return <FileMusic {...props} />;
     case "pdf":
       return <FileType {...props} />;
     case "presentation":
       return <Presentation {...props} />;
+    case "document":
+      return <FileSignature {...props} />;
     default:
       return isCode(entry.name) ? <FileCode {...props} /> : <File {...props} />;
   }

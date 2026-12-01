@@ -137,7 +137,7 @@ export function useFileActions() {
     [reveal, openDefault, copyPath, copyRelative, requestTrash],
   );
 
-  return { actionsFor, reveal, copyPath, copyRelative };
+  return { actionsFor, reveal, openDefault, copyPath, copyRelative };
 }
 
 /**
